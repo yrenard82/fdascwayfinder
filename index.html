@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wayfinder — Morehouse College</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,800&family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#6E1423;
+    --maroon-deep:#52101C;
+    --maroon-ink:#3A0B14;
+    --gold:#B68A2E;
+    --gold-soft:#C8A24B;
+    --paper:#F5F1E8;
+    --paper-2:#FBF8F1;
+    --card:#FFFFFF;
+    --ink:#241A1C;
+    --ink-soft:#5C5052;
+    --line:#E2D8C8;
+    --line-strong:#CDBFA6;
+    --shadow:0 1px 2px rgba(58,11,20,.06), 0 8px 24px rgba(58,11,20,.07);
+    --radius:14px;
+    --display:'Fraunces', Georgia, serif;
+    --body:'Public Sans', system-ui, -apple-system, sans-serif;
+    --mono:'Space Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:17px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--maroon);text-decoration-thickness:1px;text-underline-offset:2px;}
+  a:hover{color:var(--maroon-deep);}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px;}
+
+  /* ---------- focus ---------- */
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px;}
+
+  /* ---------- mono label ---------- */
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--gold);font-weight:700;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:
+      radial-gradient(120% 80% at 85% -10%, rgba(182,138,46,.18), transparent 55%),
+      linear-gradient(160deg, var(--maroon) 0%, var(--maroon-deep) 100%);
+    color:#F7EFE2;
+    padding:54px 0 46px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(247,239,226,.10) 1px, transparent 1.4px);
+    background-size:26px 26px;opacity:.5;
+  }
+  .hero .wrap{position:relative;z-index:1;}
+  .hero .eyebrow{color:var(--gold-soft);}
+  .hero h1{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(2.6rem,7vw,4.6rem);line-height:.98;
+    margin:.28em 0 .18em;letter-spacing:-.01em;
+  }
+  .hero h1 .light{font-weight:400;font-style:italic;color:var(--gold-soft);}
+  .hero .lede{
+    font-size:clamp(.98rem,1.9vw,1.15rem);max-width:46ch;
+    color:#EFE3D2;margin:0 0 6px;
+  }
+  .hero .sig{
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;
+    color:#D9C7Ad;margin-top:22px;opacity:.85;
+  }
+
+  /* ---------- needs (entry points) ---------- */
+  .needs{background:var(--paper-2);border-bottom:1px solid var(--line);padding:34px 0 38px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
+  .sec-head h2{
+    font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,3.4vw,2.1rem);
+    margin:.18em 0 0;letter-spacing:-.01em;color:var(--maroon-ink);
+  }
+  .sec-sub{color:var(--ink-soft);max-width:60ch;margin:.5em 0 0;font-size:.97rem;}
+  .chip-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));
+    gap:11px;margin-top:22px;
+  }
+  .chip{
+    font-family:var(--body);font-size:1rem;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--line-strong);border-radius:12px;
+    padding:14px 15px 13px;color:var(--ink);transition:transform .14s ease, box-shadow .14s ease, border-color .14s;
+    display:flex;flex-direction:column;gap:3px;line-height:1.3;
+  }
+  .chip .ask{font-weight:600;}
+  .chip .go{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;}
+  .chip:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--gold);}
+  .chip[aria-pressed="true"]{background:var(--maroon);color:#F7EFE2;border-color:var(--maroon);}
+  .chip[aria-pressed="true"] .go{color:var(--gold-soft);}
+
+  /* ---------- directory ---------- */
+  .directory{padding:42px 0 30px;}
+  .toolbar{
+    display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+    margin:22px 0 8px;
+  }
+  .search{position:relative;flex:1 1 240px;min-width:220px;}
+  .search input{
+    width:100%;font-family:var(--body);font-size:1rem;
+    padding:11px 14px 11px 38px;border:1px solid var(--line-strong);
+    border-radius:10px;background:var(--card);color:var(--ink);
+  }
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-soft);}
+  .pills{display:flex;gap:7px;flex-wrap:wrap;}
+  .pill{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+    cursor:pointer;padding:8px 12px;border-radius:999px;
+    border:1px solid var(--line-strong);background:transparent;color:var(--ink-soft);
+    transition:background .14s,color .14s,border-color .14s;
+  }
+  .pill:hover{border-color:var(--gold);color:var(--maroon);}
+  .pill[aria-pressed="true"]{background:var(--maroon);color:#F7EFE2;border-color:var(--maroon);}
+
+  .banner{
+    display:none;align-items:center;gap:12px;flex-wrap:wrap;
+    background:#FBF3DF;border:1px solid var(--line-strong);border-left:4px solid var(--gold);
+    border-radius:10px;padding:11px 14px;margin:16px 0 4px;font-size:.95rem;
+  }
+  .banner.show{display:flex;}
+  .banner b{color:var(--maroon-ink);}
+  .banner button{
+    margin-left:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+    background:var(--maroon);color:#F7EFE2;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;
+  }
+
+  /* the route spine list */
+  .stops{list-style:none;margin:26px 0 0;padding:0;position:relative;}
+  .stops::before{
+    content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;
+    background:linear-gradient(var(--gold),var(--line-strong));
+  }
+  .stop{position:relative;padding-left:46px;margin:0 0 14px;}
+  .stop::before{
+    content:"";position:absolute;left:7px;top:24px;width:14px;height:14px;border-radius:50%;
+    background:var(--paper);border:3px solid var(--maroon);z-index:1;
+  }
+  .stop.is-hit::before{border-color:var(--gold);background:var(--gold-soft);}
+  .stop.is-hidden{display:none;}
+
+  .stop-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;transition:border-color .15s;
+  }
+  .stop.is-hit .stop-card{border-color:var(--gold);}
+  .stop-head{
+    width:100%;text-align:left;cursor:pointer;border:none;background:transparent;
+    display:flex;gap:14px;align-items:flex-start;padding:17px 18px;font-family:var(--body);
+  }
+  .stop-code{
+    font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;
+    color:#fff;background:var(--maroon);border-radius:7px;padding:5px 8px;white-space:nowrap;margin-top:2px;
+  }
+  .stop-main{flex:1;min-width:0;}
+  .stop-name{font-family:var(--display);font-weight:600;font-size:1.22rem;color:var(--maroon-ink);line-height:1.15;margin:0;}
+  .stop-what{color:var(--ink-soft);font-size:.97rem;margin:3px 0 0;}
+  .stop-cat{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold);margin-top:7px;display:inline-block;
+  }
+  .caret{flex-shrink:0;width:22px;height:22px;color:var(--maroon);transition:transform .2s;margin-top:4px;}
+  .stop-head[aria-expanded="true"] .caret{transform:rotate(180deg);}
+
+  .stop-body{display:none;padding:0 18px 20px 18px;}
+  .stop-body.open{display:block;}
+  .stop-body .when{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin:0 0 16px;
+  }
+  .when .lab{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--maroon);font-weight:700;}
+  .when ul{margin:7px 0 0;padding-left:18px;}
+  .when li{margin:3px 0;font-size:.97rem;}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 22px;}
+  .fact .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:2px;}
+  .fact .val{font-size:.97rem;}
+  .fact .val .tag{color:var(--gold);font-weight:600;}
+  .start{
+    display:inline-block;margin-top:4px;background:var(--maroon);color:#F7EFE2;
+    text-decoration:none;font-weight:600;font-size:.95rem;padding:9px 15px;border-radius:9px;
+  }
+  .start:hover{background:var(--maroon-deep);color:#fff;}
+  .athlete-note{
+    margin-top:15px;font-size:.92rem;color:var(--maroon-ink);
+    background:#F6ECEC;border-radius:9px;padding:10px 13px;border:1px dashed var(--line-strong);
+  }
+  .athlete-note b{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--maroon);}
+
+  .empty{display:none;text-align:center;color:var(--ink-soft);padding:40px 0;font-style:italic;}
+  .empty.show{display:block;}
+
+  /* ---------- deadlines ---------- */
+  .deadlines{background:var(--maroon);color:#F2E7D8;padding:46px 0 50px;}
+  .deadlines .eyebrow{color:var(--gold-soft);}
+  .deadlines h2{font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,3.4vw,2.1rem);margin:.18em 0 0;color:#fff;}
+  .deadlines .sec-sub{color:#E2D2BE;}
+  .timeline{margin:28px 0 0;border-top:1px solid rgba(247,239,226,.22);}
+  .tl-row{
+    display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;
+    padding:16px 4px;border-bottom:1px solid rgba(247,239,226,.16);
+  }
+  .tl-when{font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;color:var(--gold-soft);padding-top:2px;}
+  .tl-what b{display:block;font-size:1.05rem;color:#fff;font-weight:600;margin-bottom:2px;}
+  .tl-what span{color:#E2D2BE;font-size:.95rem;}
+  .cal-link{
+    display:inline-flex;align-items:center;gap:8px;margin-top:24px;
+    background:var(--gold);color:var(--maroon-ink);text-decoration:none;font-weight:700;
+    padding:11px 18px;border-radius:10px;font-size:.97rem;
+  }
+  .cal-link:hover{background:var(--gold-soft);color:var(--maroon-deep);}
+
+  /* ---------- front door ---------- */
+  .frontdoor{padding:48px 0;}
+  .fd-card{
+    background:linear-gradient(150deg,var(--paper-2),#fff);
+    border:1px solid var(--line-strong);border-radius:18px;padding:34px 30px;
+    box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center;
+  }
+  .fd-card h2{font-family:var(--display);font-weight:600;font-size:clamp(1.4rem,3vw,1.9rem);color:var(--maroon-ink);margin:.2em 0 .3em;}
+  .fd-card p{margin:0;color:var(--ink-soft);max-width:54ch;}
+  .fd-card .start{margin-top:0;white-space:nowrap;}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--maroon-deep);color:#D9C7Ad;padding:30px 0 38px;font-size:.88rem;}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;align-items:flex-start;}
+  footer b{color:#F2E7D8;}
+  .verify{
+    background:rgba(247,239,226,.07);border:1px dashed rgba(247,239,226,.3);
+    border-radius:10px;padding:12px 15px;max-width:62ch;line-height:1.5;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:680px){
+    body{font-size:16px;}
+    .fd-card{grid-template-columns:1fr;}
+    .tl-row{grid-template-columns:90px 1fr;gap:12px;}
+    .facts{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important;}
+  }
+
+  /* ---------- print ---------- */
+  @media print{
+    .needs,.toolbar,.banner,.caret,.hero::after,.fd-card .start{display:none !important;}
+    body{background:#fff;font-size:11pt;}
+    .hero{background:#fff;color:#000;padding:0 0 12px;border-bottom:3px solid var(--maroon);}
+    .hero h1{color:var(--maroon);} .hero h1 .light{color:var(--maroon);} .hero .lede,.hero .sig{color:#333;}
+    .deadlines{background:#fff;color:#000;} .deadlines h2,.tl-what b{color:var(--maroon);} .deadlines .sec-sub,.tl-when,.tl-what span{color:#333;}
+    .stop-body{display:block !important;} .stops::before,.stop::before{display:none;} .stop{padding-left:0;}
+    .stop-card{box-shadow:none;border:1px solid #999;break-inside:avoid;}
+    .start{background:#fff;color:var(--maroon);padding:0;font-weight:700;}
+    footer{background:#fff;color:#333;border-top:1px solid #999;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Morehouse College · First-Year Onboarding</span>
+    <h1>Way<span class="light">finder</span></h1>
+    <p class="lede">Every academic resource on campus — who to see, where to go, and the deadlines that matter. So you never have to guess where help lives.</p>
+    <p class="sig">Start with what you need ↓ &nbsp;·&nbsp; Or browse every stop on the map.</p>
+  </div>
+</header>
+
+<!-- ENTRY POINTS -->
+<section class="needs" id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Step 1</span>
+        <h2>What do you need today?</h2>
+      </div>
+    </div>
+    <p class="sec-sub">Tap what's on your mind. We'll point you to the right place — and highlight it on the map below.</p>
+    <div class="chip-grid" id="chipGrid"><!-- chips injected --></div>
+  </div>
+</section>
+
+<!-- DIRECTORY -->
+<section class="directory" id="map">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Step 2</span>
+        <h2>Every stop on the map</h2>
+      </div>
+    </div>
+    <p class="sec-sub">Each stop is a place that exists to help you. Tap one to see what it's for, who to ask, and how to start.</p>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search" placeholder="Search resources (e.g. tutor, transcript, money)…" aria-label="Search resources">
+      </div>
+      <div class="pills" id="pills" role="group" aria-label="Filter by category"></div>
+    </div>
+
+    <div class="banner" id="banner">
+      <span id="bannerText"></span>
+      <button id="resetBtn" type="button">Show all stops</button>
+    </div>
+
+    <ul class="stops" id="stops"><!-- stops injected --></ul>
+    <p class="empty" id="empty">No stops match that. Try a different word, or reset the filters.</p>
+  </div>
+</section>
+
+<!-- DEADLINES -->
+<section class="deadlines" id="deadlines">
+  <div class="wrap">
+    <span class="eyebrow">Step 3</span>
+    <h2>Key deadlines — the ones that bite</h2>
+    <p class="sec-sub">These come around every semester. Missing them can cost you credits or your good academic standing — so put them on your calendar early. Exact dates change each term; always confirm on the official academic calendar.</p>
+
+    <div class="timeline" id="timeline"><!-- rows injected --></div>
+
+    <a class="cal-link" href="https://morehouse.edu/academics/calendars" target="_blank" rel="noopener">
+      Open the official Morehouse academic calendar →
+    </a>
+  </div>
+</section>
+
+<!-- FRONT DOOR -->
+<section class="frontdoor">
+  <div class="wrap">
+    <div class="fd-card">
+      <div>
+        <span class="eyebrow">When in doubt</span>
+        <h2>Not sure where to go? Start at the FDASC.</h2>
+        <p>The Frederick Douglass Academic Success Center is the front door for academic help at Morehouse. If you're stuck on where to begin, walk in or message us — we'll connect you to the right stop on this map.</p>
+      </div>
+      <a class="start" href="https://morehouse.edu/academics/centers-and-institutes/frederick-douglass-academic-success-center/" target="_blank" rel="noopener">Visit the FDASC →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b>Wayfinder</b><br>
+      A living guide to <b>academic</b> support, from the Frederick Douglass Academic Success Center.<br>
+      Last reviewed: <b>[add date]</b> · Maintained by FDASC.
+      <div style="margin-top:14px;font-size:.84rem;opacity:.85;max-width:46ch;">
+        Need help with health, counseling, money, or career? Those live with other offices — the <a href="https://morehouse.edu/life/student-services" target="_blank" rel="noopener" style="color:var(--gold-soft)">Office of Student Services</a> can point the way.
+      </div>
+    </div>
+    <div class="verify">
+      <b>Before publishing:</b> confirm room numbers, office hours, phone numbers, and the current term's exact deadlines with each office. Items marked <span style="color:var(--gold-soft)">(confirm)</span> are placeholders to verify.
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ---------------- DATA ---------------- */
+  const CATS = [
+    {id:'learn', label:'Tutoring & learning'},
+    {id:'plan',  label:'Advising & registration'},
+    {id:'access',label:'Accessibility'}
+  ];
+
+  const NEEDS = [
+    {id:'n_lost',     ask:"I don't know where to start", stops:['fdasc']},
+    {id:'n_class',    ask:"I'm struggling in a class", stops:['fdasc','writing','library','advising']},
+    {id:'n_tutor',    ask:"I want a tutor or a place to study", stops:['fdasc','library','writing']},
+    {id:'n_write',    ask:"I have something to write", stops:['writing','library','fdasc']},
+    {id:'n_register', ask:"I need to register or add/drop", stops:['advising','registrar']},
+    {id:'n_records',  ask:"I need a transcript or records", stops:['registrar']},
+    {id:'n_access',   ask:"I need a test accommodation", stops:['accessibility','fdasc']},
+    {id:'n_athlete',  ask:"I'm a student-athlete", stops:['fdasc','advising']}
+  ];
+
+  const STOPS = [
+    {
+      id:'fdasc', code:'FD·01', cat:'learn',
+      name:'Frederick Douglass Academic Success Center',
+      what:'Your home base for tutoring, coaching, and study support.',
+      when:[
+        'You want a tutor for a tough subject',
+        'You\u2019re falling behind and not sure why',
+        'You want help with study skills, time management, or test prep',
+        'You need a quiet place to study, a computer, or printing'
+      ],
+      who:'Peer tutors, an Academic Success Coach, and the Athletic Academic Advisor',
+      where:'By the Freshman Quad — the oval-shaped building',
+      hours:'Mon\u2013Thu 8 a.m.\u20138 p.m.; Fri 9 a.m.\u20135 p.m.',
+      startLabel:'See FDASC services →',
+      startUrl:'https://morehouse.edu/academics/centers-and-institutes/frederick-douglass-academic-success-center/services/',
+      access:'Peer tutoring: sign up in <b>Starfish</b> at least one day ahead (one hour per subject per week). 24/7 online tutoring: open <b>Tutor.com</b> inside Canvas, anytime.',
+      athlete:'Student-athletes: this is also where eligibility tracking, study hall, and athletic academic advising live.'
+    },
+    {
+      id:'writing', code:'WC·02', cat:'learn',
+      name:'Morehouse Writing Center',
+      what:'One-on-one help with anything you write — any subject, any stage.',
+      when:[
+        'You have an essay, paper, or lab report due',
+        'You\u2019re staring at a blank page and need to start',
+        'You want a second set of eyes before you submit',
+        'You\u2019re writing a personal statement, resume, or cover letter'
+      ],
+      who:'Trained peer and graduate-level writing consultants',
+      where:'Brawley Hall, Room 200 (online consultations also available)',
+      hours:'Consultations 9 a.m.\u20134 p.m., Monday\u2013Friday',
+      startLabel:'Book a writing session →',
+      startUrl:'https://morehouse.mywconline.com',
+      access:'Schedule anytime at <b>morehouse.mywconline.com</b>. Book early — even a brainstorming session counts.'
+    },
+    {
+      id:'library', code:'LB·03', cat:'learn',
+      name:'AUC Robert W. Woodruff Library',
+      what:'Research help, databases, study space, and tech for all of the AUC.',
+      when:[
+        'You need credible sources for a paper',
+        'You want a quiet or group space to study',
+        'You need a computer, printing, or software like Adobe Creative Cloud',
+        'You\u2019re not sure how to research a topic'
+      ],
+      who:'Reference librarians and research consultants',
+      where:'A short walk from the center of campus, shared across the Atlanta University Center',
+      hours:'See current library hours online <span class="tag">(seasonal)</span>',
+      startLabel:'Visit the library site →',
+      startUrl:'https://www.auctr.edu/',
+      access:'Ask a librarian for a research consultation, or use <b>GALILEO</b> and the catalog from the library site.'
+    },
+    {
+      id:'advising', code:'AD·04', cat:'plan',
+      name:'Your Academic Advisor',
+      what:'The person who helps you pick classes and stay on track to graduate.',
+      when:[
+        'It\u2019s time to register for classes',
+        'You want to add, drop, or swap a course',
+        'You\u2019re choosing or changing a major',
+        'You have a Freshman Advising Hold to clear'
+      ],
+      who:'Your assigned academic advisor (Academic Affairs)',
+      where:'Part of Academic Affairs',
+      hours:'By appointment — schedule in Starfish',
+      startLabel:'Email advising →',
+      startUrl:'mailto:maroontigeradvising@morehouse.edu',
+      access:'Not sure who your advisor is? Find their name in <b>DegreeWorks</b>. Then email <b>maroontigeradvising@morehouse.edu</b> or schedule with them in <b>Starfish</b>. Complete every step so your schedule can be confirmed.'
+    },
+    {
+      id:'registrar', code:'RG·05', cat:'plan',
+      name:'Office of the Registrar',
+      what:'Keeper of your official record — transcripts, deadlines, and forms.',
+      when:[
+        'You need an official transcript',
+        'You need proof of enrollment (enrollment verification)',
+        'You\u2019re withdrawing from a course',
+        'You need the final exam schedule or the academic calendar'
+      ],
+      who:'The Registrar\u2019s Office staff',
+      where:'Gloster Hall, Room 106',
+      hours:'9 a.m.\u20135 p.m., Monday\u2013Friday',
+      startLabel:'Email the Registrar →',
+      startUrl:'mailto:records@morehouse.edu',
+      access:'Email <b>records@morehouse.edu</b>. Enrollment verification runs through MyHub; transcripts and forms are on the Registrar site.'
+    },
+    {
+      id:'accessibility', code:'AC·06', cat:'access',
+      name:'Office of Educational Accessibility (OEA)',
+      what:'Academic accommodations for students with a documented disability.',
+      when:[
+        'You have a documented disability and need accommodations',
+        'You need extended time or an alternate setting for tests',
+        'You may need a reduced course load tied to a disability',
+        'You\u2019re not sure what academic accommodations you qualify for'
+      ],
+      who:'The Office of Educational Accessibility (OEA)',
+      where:'Best reached by email',
+      hours:'No set hours — email anytime',
+      startLabel:'Email OEA →',
+      startUrl:'mailto:sas@morehouse.edu',
+      access:'Email <b>sas@morehouse.edu</b> to start. You must self-identify and provide documentation to receive accommodations — begin early so they\u2019re in place <b>before</b> exams. The FDASC can help with approved testing/proctoring once you\u2019re set up.'
+    }
+  ];
+
+  const DEADLINES = [
+    {when:'Before the term', what:'Get advised & register', note:'Meet your advisor, register for 14.5\u201316.5 credits, and clear any advising hold so you keep your seats.'},
+    {when:'First days of class', what:'Add / Drop deadline', note:'The last day to add or drop a course without a "W" on your transcript. Talk to your advisor first. (Confirm exact date.)'},
+    {when:'Around midterm', what:'Early-alert / midterm grades', note:'Watch Starfish for flags from your professors. A flag is an invitation to get help at the FDASC — not a verdict.'},
+    {when:'Mid-semester', what:'Course withdrawal deadline', note:'The last day to withdraw from a course with a "W." After this, you\u2019re committed to a final grade. (Confirm exact date.)'},
+    {when:'End of term', what:'Final exams', note:'Check the official final exam schedule and confirm each time and place with your instructor.'}
+  ];
+
+  /* ---------------- STATE + RENDER ---------------- */
+  const state = {need:null, cat:'all', q:''};
+  const catLabel = id => (CATS.find(c=>c.id===id)||{}).label || '';
+
+  // chips
+  const chipGrid = document.getElementById('chipGrid');
+  NEEDS.forEach(n=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.type='button'; b.setAttribute('aria-pressed','false'); b.dataset.need=n.id;
+    b.innerHTML=`<span class="ask">${n.ask}</span><span class="go">Show me where →</span>`;
+    b.addEventListener('click',()=>toggleNeed(n.id));
+    chipGrid.appendChild(b);
+  });
+
+  // pills
+  const pills=document.getElementById('pills');
+  [{id:'all',label:'All'}].concat(CATS).forEach(c=>{
+    const b=document.createElement('button');
+    b.className='pill'; b.type='button'; b.dataset.cat=c.id;
+    b.setAttribute('aria-pressed', c.id==='all'?'true':'false');
+    b.textContent=c.label;
+    b.addEventListener('click',()=>setCat(c.id));
+    pills.appendChild(b);
+  });
+
+  // stops
+  const stopsEl=document.getElementById('stops');
+  STOPS.forEach(s=>{
+    const li=document.createElement('li');
+    li.className='stop'; li.id='stop-'+s.id; li.dataset.cat=s.cat;
+    const whenList=s.when.map(w=>`<li>${w}</li>`).join('');
+    li.innerHTML=`
+      <div class="stop-card">
+        <button class="stop-head" aria-expanded="false" aria-controls="body-${s.id}">
+          <span class="stop-code">${s.code}</span>
+          <span class="stop-main">
+            <span class="stop-name">${s.name}</span>
+            <span class="stop-what">${s.what}</span>
+            <span class="stop-cat">${catLabel(s.cat)}</span>
+          </span>
+          <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="stop-body" id="body-${s.id}">
+          <div class="when">
+            <span class="lab">Go here when…</span>
+            <ul>${whenList}</ul>
+          </div>
+          <div class="facts">
+            <div class="fact"><span class="lab">Who to see</span><span class="val">${s.who}</span></div>
+            <div class="fact"><span class="lab">Where</span><span class="val">${s.where}</span></div>
+            <div class="fact"><span class="lab">Hours</span><span class="val">${s.hours}</span></div>
+            <div class="fact"><span class="lab">How to start</span><span class="val">${s.access}</span></div>
+          </div>
+          ${s.athlete?`<div class="athlete-note"><b>For student-athletes</b><br>${s.athlete}</div>`:''}
+          <a class="start" href="${s.startUrl}" target="_blank" rel="noopener">${s.startLabel}</a>
+        </div>
+      </div>`;
+    const head=li.querySelector('.stop-head');
+    const body=li.querySelector('.stop-body');
+    head.addEventListener('click',()=>{
+      const open=head.getAttribute('aria-expanded')==='true';
+      head.setAttribute('aria-expanded', String(!open));
+      body.classList.toggle('open', !open);
+    });
+    stopsEl.appendChild(li);
+  });
+
+  // timeline
+  const tl=document.getElementById('timeline');
+  DEADLINES.forEach(d=>{
+    const row=document.createElement('div');
+    row.className='tl-row';
+    row.innerHTML=`<div class="tl-when">${d.when}</div><div class="tl-what"><b>${d.what}</b><span>${d.note}</span></div>`;
+    tl.appendChild(row);
+  });
+
+  /* ---------------- FILTERING ---------------- */
+  const banner=document.getElementById('banner');
+  const bannerText=document.getElementById('bannerText');
+  const emptyEl=document.getElementById('empty');
+
+  function toggleNeed(id){
+    state.need = (state.need===id)? null : id;
+    if(state.need){ state.cat='all'; }
+    syncControls(); apply();
+    if(state.need){ document.getElementById('map').scrollIntoView({block:'start'}); }
+  }
+  function setCat(id){
+    state.cat=id; state.need=null;
+    syncControls(); apply();
+  }
+  function reset(){
+    state.need=null; state.cat='all'; state.q='';
+    document.getElementById('search').value='';
+    syncControls(); apply();
+  }
+  document.getElementById('resetBtn').addEventListener('click',reset);
+  document.getElementById('search').addEventListener('input',e=>{
+    state.q=e.target.value.trim().toLowerCase(); apply();
+  });
+
+  function syncControls(){
+    document.querySelectorAll('.chip').forEach(c=>
+      c.setAttribute('aria-pressed', String(c.dataset.need===state.need)));
+    document.querySelectorAll('.pill').forEach(p=>
+      p.setAttribute('aria-pressed', String(p.dataset.cat===state.cat)));
+  }
+
+  function matchText(s){
+    if(!state.q) return true;
+    const hay=(s.name+' '+s.what+' '+s.who+' '+s.access+' '+s.when.join(' ')+' '+catLabel(s.cat)).toLowerCase();
+    return hay.includes(state.q);
+  }
+
+  function apply(){
+    const need = state.need ? NEEDS.find(n=>n.id===state.need) : null;
+    const needSet = need ? need.stops : null;
+    let visible=0;
+
+    STOPS.forEach(s=>{
+      const li=document.getElementById('stop-'+s.id);
+      const inNeed = needSet ? needSet.includes(s.id) : true;
+      const inCat  = state.cat==='all' ? true : s.cat===state.cat;
+      const inText = matchText(s);
+      const show = inNeed && inCat && inText;
+      li.classList.toggle('is-hidden', !show);
+      li.classList.toggle('is-hit', !!(needSet && show));
+      if(show) visible++;
+    });
+
+    // order stops to match the need's suggested route
+    if(needSet){
+      needSet.forEach(id=>{ const el=document.getElementById('stop-'+id); if(el) stopsEl.appendChild(el); });
+    }
+
+    // banner
+    if(need){
+      banner.classList.add('show');
+      const word = need.stops.length>1 ? 'places' : 'place';
+      bannerText.innerHTML = `<b>${need.ask}</b> — here ${need.stops.length>1?'are':'is'} the ${need.stops.length} ${word} to go, in order.`;
+    } else if(state.cat!=='all'){
+      banner.classList.add('show');
+      bannerText.innerHTML = `Showing <b>${catLabel(state.cat)}</b> stops.`;
+    } else {
+      banner.classList.remove('show');
+    }
+
+    emptyEl.classList.toggle('show', visible===0);
+  }
+
+  apply();
+</script>
+</body>
+</html>
